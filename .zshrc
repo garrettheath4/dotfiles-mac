@@ -160,6 +160,25 @@ JIRA_NAME=gkoller
 
 source $ZSH/oh-my-zsh.sh
 
+# agnoster: show a `?` in the Git segment when untracked files exist.
+# agnoster colors untracked-only and modified trees the same (dirty/yellow), and
+# its `±`/`✚` symbols only cover tracked changes, so wrap the theme's `prompt_git`
+# instead of copying it (keeps oh-my-zsh updates working).
+# The guard keeps `reload` (re-sourcing this file) from wrapping the wrapper.
+# Copy with `functions -c`, NOT `functions[new]=$functions[old]`: the text round
+# trip corrupts the literal `✚` inside agnoster's `prompt_git` (its bytes 0x9C and
+# 0x9A are zsh's internal token bytes), which showed up as garbled diamonds.
+(( $+functions[_agnoster_prompt_git_orig] )) || functions -c prompt_git _agnoster_prompt_git_orig
+prompt_git() {
+	_agnoster_prompt_git_orig
+	[[ "$(command git rev-parse --is-inside-work-tree 2>/dev/null)" == true ]] || return
+	[[ "$(command git config --get oh-my-zsh.hide-status 2>/dev/null)" == 1 ]] && return
+	[[ "$(command git config --get oh-my-zsh.hide-dirty 2>/dev/null)" == 1 ]] && return
+	if [[ -n "$(command git ls-files --others --exclude-standard --directory --no-empty-directory :/ 2>/dev/null | head -n 1)" ]]; then
+		echo -n ' ?'
+	fi
+}
+
 # User configuration
 
 # export MANPATH="/usr/local/man:$MANPATH"
