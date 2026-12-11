@@ -203,6 +203,7 @@ alias ggbd='git switch develop'
 alias ggo='git switch -'  # Checkout the Other (most recent) branch
 alias ggs='git status'
 alias ggd="git diff -- . ':!package-lock.json' ':!Pipfile.lock'"
+alias ggdc='git --no-pager diff'
 alias ggdi='git diff --word-diff'
 alias gga='git add'
 alias ggc='git commit -m'
